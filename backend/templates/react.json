@@ -1,0 +1,27 @@
+{
+  "skill": "React Development",
+  "keywords": ["react", "reactjs", "react.js", "frontend", "front-end"],
+  "context": "React is a popular JavaScript library for building user interfaces, especially single-page applications. Key learning areas include: JSX syntax, components (functional and class-based), props and state management, hooks (useState, useEffect, useContext, etc.), event handling, conditional rendering, lists and keys, forms, routing with React Router, state management libraries (Redux, Zustand), API integration, performance optimization, and testing. Beginners should master components and basic hooks. Intermediate learners should dive into state management and routing. Advanced learners can explore server-side rendering (Next.js), advanced patterns, and optimization techniques.",
+  "recommendedPhases": [
+    {
+      "phase": "Foundation",
+      "focus": "JSX, components, props, basic state"
+    },
+    {
+      "phase": "Core Concepts",
+      "focus": "Hooks, event handling, conditional rendering, forms"
+    },
+    {
+      "phase": "Intermediate Skills",
+      "focus": "React Router, context API, lifting state, component composition"
+    },
+    {
+      "phase": "Applied Learning",
+      "focus": "Build real projects, API integration, state management"
+    },
+    {
+      "phase": "Advanced Topics",
+      "focus": "Performance optimization, Next.js, testing, advanced patterns"
+    }
+  ]
+}

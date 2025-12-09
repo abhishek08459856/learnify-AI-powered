@@ -1,0 +1,27 @@
+{
+  "skill": "UI/UX Design",
+  "keywords": ["ui", "ux", "design", "user interface", "user experience", "figma", "sketch"],
+  "context": "UI/UX Design focuses on creating intuitive, user-centered digital experiences. Key learning areas include: design thinking, user research and personas, wireframing and prototyping, visual design principles (color theory, typography, spacing), interaction design, usability testing, accessibility standards, design tools (Figma, Adobe XD, Sketch), responsive design, design systems, and collaboration with developers. Beginners should start with design fundamentals and tools. Intermediate learners should practice user research and prototyping. Advanced learners can master design systems, advanced prototyping, and portfolio building.",
+  "recommendedPhases": [
+    {
+      "phase": "Foundation",
+      "focus": "Design principles, color theory, typography, layout basics"
+    },
+    {
+      "phase": "Core Concepts",
+      "focus": "User research, personas, wireframing, design tools"
+    },
+    {
+      "phase": "Intermediate Skills",
+      "focus": "Prototyping, interaction design, usability testing"
+    },
+    {
+      "phase": "Applied Learning",
+      "focus": "Real projects, case studies, responsive design"
+    },
+    {
+      "phase": "Advanced Topics",
+      "focus": "Design systems, accessibility, portfolio, advanced prototyping"
+    }
+  ]
+}

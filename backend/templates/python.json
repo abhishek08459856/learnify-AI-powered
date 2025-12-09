@@ -1,0 +1,27 @@
+{
+  "skill": "Python Programming",
+  "keywords": ["python", "py", "programming", "coding"],
+  "context": "Python is a versatile, beginner-friendly programming language widely used in web development, data science, automation, and AI. Key learning areas include: syntax fundamentals, data structures (lists, dictionaries, tuples, sets), control flow (loops, conditionals), functions and modules, object-oriented programming, file handling, popular libraries (NumPy, Pandas, Requests), error handling, and testing. Beginners should start with basic syntax and gradually move to practical projects. Intermediate learners should focus on OOP, APIs, and libraries. Advanced learners can explore frameworks like Django/Flask, async programming, and performance optimization.",
+  "recommendedPhases": [
+    {
+      "phase": "Foundation",
+      "focus": "Syntax, variables, data types, basic I/O, conditionals, loops"
+    },
+    {
+      "phase": "Core Concepts",
+      "focus": "Functions, modules, data structures, file handling"
+    },
+    {
+      "phase": "Intermediate Skills",
+      "focus": "OOP, error handling, working with libraries"
+    },
+    {
+      "phase": "Applied Learning",
+      "focus": "Build projects, APIs, web scraping, automation"
+    },
+    {
+      "phase": "Advanced Topics",
+      "focus": "Frameworks, testing, performance, deployment"
+    }
+  ]
+}
