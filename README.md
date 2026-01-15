@@ -23,7 +23,7 @@ Simple as that. No fluff, no overwhelm.
 ## ✨ Key Features
 
 ### 🤖 Smart AI Generation
-- Uses advanced AI (Meta-Llama 3.2) to create personalized learning paths
+- Uses advanced AI models to create personalized learning paths
 - Adapts to your skill level (beginner, intermediate, advanced)
 - Considers your learning style (visual, hands-on, reading-based)
 - Uses knowledge templates for popular skills (Python, React, UI/UX)
