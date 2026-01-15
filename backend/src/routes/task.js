@@ -53,6 +53,9 @@ router.get('/today', auth, async (req, res) => {
           task: {
             _id: task._id,
             title: task.title,
+            description: task.description,
+            howTo: task.howTo,
+            learningOutcomes: task.learningOutcomes,
             duration: task.duration,
             completed: task.completed
           }

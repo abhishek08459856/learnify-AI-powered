@@ -1,7 +1,10 @@
-const axios = require('axios');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 const fs = require('fs').promises;
 const path = require('path');
 require('dotenv').config();
+
+// Initialize Gemini API
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 // Helper function to load skill templates (RAG Layer)
 const loadSkillTemplate = async (goal) => {
@@ -133,24 +136,20 @@ ${templateContext}
 
 ${userMemoryContext}
 
-STAGE 1 — Analyze user profile internally.
-Consider their skill level, learning style, and challenges. Do NOT output this analysis.
+INSTRUCTIONS:
+1. Analyze user profile (skill level, learning style, challenges)
+2. Create multi-phase learning blueprint (Foundation, Core, Applied, etc.)
+3. Generate structured DAILY TASKS with these requirements:
+   - Each day should have 1–3 tasks maximum
+   - Fit task duration to ${dailyHours} daily hours (total: ${dailyHours * 60} minutes per day)
+   - Respect ${learningStyle || 'balanced'} learning style
+   - Address ${biggestChallenge || 'general learning'} challenges
+   - Difficulty should gradually increase
+   - Include weekly reviews
+   - Final phase should have a capstone project
+   - MUST generate exactly ${totalDays} days of tasks
 
-STAGE 2 — Create a multi-phase learning blueprint internally.
-Break the journey into logical phases (Foundation, Core, Applied, etc.). Do NOT output this blueprint yet.
-
-STAGE 3 — Generate structured DAILY TASKS.
-- Each day should have 1–3 tasks maximum
-- Fit task duration to user's ${dailyHours} daily hours (total minutes per day: ${dailyHours * 60})
-- Respect ${learningStyle || 'balanced'} learning style preferences
-- Address ${biggestChallenge || 'general learning'} by adjusting difficulty and pacing
-- Difficulty should gradually increase across ${totalDays} days
-- Include weekly review or reflection tasks
-- Final phase should include a capstone project if appropriate
-- MUST generate exactly ${totalDays} days of tasks
-
-STAGE 4 — Output STRICT JSON ONLY:
-Return a JSON array with this exact format:
+OUTPUT ONLY THIS JSON ARRAY (no markdown, no extra text):
 [
   {
     "day": 1,
@@ -165,40 +164,17 @@ Return a JSON array with this exact format:
 Requirements:
 - "duration" is in minutes
 - Total tasks per day should fit within ${dailyHours * 60} minutes
-- Make tasks practical, actionable, and progressively challenging
-- NO markdown formatting
-- NO commentary outside the JSON
-- Return ONLY the JSON array`;
+- Tasks should be practical, actionable, and progressively challenging
+- Return ONLY the JSON array, nothing else`;
 
   try {
-    // Add timeout and better error handling
-    const response = await axios.post(
-      'https://openrouter.ai/api/v1/chat/completions',
-      {
-        model: 'meta-llama/llama-3.2-3b-instruct:free',
-        messages: [
-          {
-            role: 'system',
-            content: 'You are LearnifyAI, an expert learning architect. Return only valid JSON arrays without any markdown formatting or additional text.'
-          },
-          {
-            role: 'user',
-            content: prompt
-          }
-        ]
-      },
-      {
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          'HTTP-Referer': 'http://localhost:5000',
-          'X-Title': 'Learnify AI Roadmap Generator',
-          'Content-Type': 'application/json'
-        },
-        timeout: 60000 // 60 second timeout
-      }
-    );
-
-    const content = response.data.choices[0].message.content;
+    // Initialize Gemini 2.5 Flash model (free tier)
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    
+    // Generate content using Gemini
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+    const content = response.text();
     
     // Extract JSON from response
     const jsonMatch = content.match(/\[\s*\{[\s\S]*?\}\s*\]/);
@@ -218,16 +194,14 @@ Requirements:
     
     return tasks;
   } catch (error) {
-    console.error('Error generating roadmap:', error.response?.data || error.message);
+    console.error('Error generating roadmap:', error.message);
     
     // Handle specific error cases
-    if (error.response?.status === 429) {
-      throw new Error('API rate limit reached. Please wait a few minutes before trying again.');
-    } else if (error.response?.status === 401) {
-      throw new Error('Invalid API key. Please check your OpenRouter API key configuration.');
-    } else if (error.response?.status === 400) {
-      throw new Error('Invalid request. Please check your input parameters.');
-    } else if (error.code === 'ECONNABORTED') {
+    if (error.message?.includes('API_KEY')) {
+      throw new Error('Invalid API key. Please check your Gemini API key configuration.');
+    } else if (error.message?.includes('quota')) {
+      throw new Error('API quota exceeded. Please check your Gemini API usage limits.');
+    } else if (error.message?.includes('timeout')) {
       throw new Error('Request timeout. The AI service is taking too long to respond.');
     }
     
@@ -325,75 +299,34 @@ Evaluate the learner's progress based on the roadmap below.
 ROADMAP CONTEXT:
 ${roadmapContext}
 
-WHAT YOU MUST ANALYZE:
-1. Overall Progress:
-   - Percent completion
-   - Completion consistency
-   - Pace analysis (fast, moderate, slow)
+ANALYSIS REQUIREMENTS:
+1. Overall Progress: Completion percentage, consistency, pace (fast/moderate/slow)
+2. Strengths: What learner does well, fastest completed tasks, strongest phases
+3. Weaknesses: Struggles, difficulty patterns, motivation signals
+4. Learning Diagnosis: Cognitive bottlenecks, resource gaps, motivation barriers
+5. 7-Day Improvement Plan: Specific actions, practical adjustments, motivation strategies
+6. Scores: Motivational Score (0-10), Consistency Score (0-10)
+7. Predicted Completion Date
 
-2. Strengths:
-   - What the learner is doing well
-   - Which types of tasks they complete fastest
-   - Their strongest phases
-
-3. Weaknesses:
-   - Where they struggle (based on incomplete tasks & task types)
-   - Difficulty patterns
-   - Motivation signals (missed days, inconsistent pace)
-
-4. Personalized Learning Diagnosis:
-   - Identify cognitive bottlenecks
-   - Identify resource gaps
-   - Identify motivation barriers
-
-5. 7-Day Improvement Plan:
-   - Specific actions
-   - Practical adjustments
-   - Motivation strategies
-   - Micro-tasks the learner can accomplish daily
-
-6. Motivational Score (0–10)
-7. Consistency Score (0–10)
-8. Predicted Completion Date
-
-OUTPUT FORMAT (STRICT JSON):
+OUTPUT ONLY THIS JSON (no markdown, no extra text):
 {
-  "summary": "Short 2–3 sentence overview",
-  "strengths": ["...", "..."],
-  "weaknesses": ["...", "..."],
-  "recommendations": ["...", "..."],
-  "next7days": ["Day 1: ...", "Day 2: ...", "Day 3: ...", "Day 4: ...", "Day 5: ...", "Day 6: ...", "Day 7: ..."],
-  "motivationalScore": <0-10>,
-  "consistencyScore": <0-10>,
+  "summary": "Short 2-3 sentence overview",
+  "strengths": ["strength 1", "strength 2", "strength 3"],
+  "weaknesses": ["weakness 1", "weakness 2", "weakness 3"],
+  "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"],
+  "next7days": ["Day 1: action", "Day 2: action", "Day 3: action", "Day 4: action", "Day 5: action", "Day 6: action", "Day 7: action"],
+  "motivationalScore": 7,
+  "consistencyScore": 7,
   "predictedCompletionDate": "YYYY-MM-DD"
 }`;
 
-    const response = await axios.post(
-      'https://openrouter.ai/api/v1/chat/completions',
-      {
-        model: 'meta-llama/llama-3.2-3b-instruct:free',
-        messages: [
-          {
-            role: 'system',
-            content: 'You are LearnifyAI, a senior learning coach. Return only valid JSON without any markdown formatting or additional text.'
-          },
-          {
-            role: 'user',
-            content: prompt
-          }
-        ]
-      },
-      {
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          'HTTP-Referer': 'http://localhost:5000',
-          'X-Title': 'Learnify AI Evaluation Engine',
-          'Content-Type': 'application/json'
-        }
-      }
-    );
-
-    const content = response.data.choices[0].message.content;
+    // Initialize Gemini 2.5 Flash model (free tier)
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    
+    // Generate content using Gemini
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+    const content = response.text();
     
     // Extract JSON from response
     const jsonMatch = content.match(/\{\s*"summary"[\s\S]*?\}/);
